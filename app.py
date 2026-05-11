@@ -18,113 +18,53 @@ def analyze_caption(caption):
     if "helmet" in text or "worker" in text:
 
         return {
-            "Observation":
-            "Worker without proper PPE",
-
-            "Risk":
-            "Moderate",
-
-            "Type":
-            "Unsafe Act",
-
-            "Category":
-            "PPE",
-
-            "Subcategory":
-            "Helmet/PPE Violation",
-
-            "Location":
-            "Work Area",
-
-            "Action":
-            "Provide proper PPE immediately",
-
-            "Department":
-            "Safety"
+            "Observation": "Worker without proper PPE",
+            "Risk": "Moderate",
+            "Type": "Unsafe Act",
+            "Category": "PPE",
+            "Subcategory": "Helmet/PPE Violation",
+            "Location": "Work Area",
+            "Action": "Provide proper PPE immediately",
+            "Department": "Safety"
         }
 
-    elif "dust" in text or "floor" in text:
+    elif "dust" in text or "floor" in text or "spill" in text:
 
         return {
-            "Observation":
-            "Dust accumulation on floor",
-
-            "Risk":
-            "High",
-
-            "Type":
-            "Unsafe Condition",
-
-            "Category":
-            "Housekeeping",
-
-            "Subcategory":
-            "Dust Accumulation",
-
-            "Location":
-            "Walkway",
-
-            "Action":
-            "Clean area immediately",
-
-            "Department":
-            "Mechanical"
+            "Observation": "Dust or spill accumulation detected",
+            "Risk": "High",
+            "Type": "Unsafe Condition",
+            "Category": "Housekeeping",
+            "Subcategory": "Dust/Spillage",
+            "Location": "Walkway",
+            "Action": "Clean area immediately",
+            "Department": "Mechanical"
         }
 
     elif "machine" in text or "conveyor" in text:
 
         return {
-            "Observation":
-            "Machine safety issue detected",
-
-            "Risk":
-            "High",
-
-            "Type":
-            "Unsafe Condition",
-
-            "Category":
-            "Machine Safety",
-
-            "Subcategory":
-            "Guard Removed",
-
-            "Location":
-            "Conveyor Area",
-
-            "Action":
-            "Install safety guard",
-
-            "Department":
-            "Mechanical"
+            "Observation": "Machine safety issue detected",
+            "Risk": "High",
+            "Type": "Unsafe Condition",
+            "Category": "Machine Safety",
+            "Subcategory": "Guard Removed",
+            "Location": "Conveyor Area",
+            "Action": "Install safety guard",
+            "Department": "Mechanical"
         }
 
     else:
 
         return {
-            "Observation":
-            caption,
-
-            "Risk":
-            "Low",
-
-            "Type":
-            "Unsafe Condition",
-
-            "Category":
-            "General Safety",
-
-            "Subcategory":
-            "General Observation",
-
-            "Location":
-            "Plant",
-
-            "Action":
-            "Take corrective action",
-
-            "Department":
-            "Operation"
+            "Observation": caption,
+            "Risk": "Low",
+            "Type": "Unsafe Condition",
+            "Category": "General Safety",
+            "Subcategory": "General Observation",
+            "Location": "Plant Area",
+            "Action": "Take corrective action",
+            "Department": "Operation"
         }
 
 uploaded_file = st.file_uploader(
@@ -201,3 +141,5 @@ if uploaded_file:
         "Assigned Department",
         data["Department"]
     )
+
+    st.write("AI Caption:", caption)
