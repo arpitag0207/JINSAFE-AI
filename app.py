@@ -1,70 +1,151 @@
 import streamlit as st
 from PIL import Image
-from transformers import pipeline
+from transformers import BlipProcessor, BlipForConditionalGeneration
+import torch
 
-st.set_page_config(layout="wide")
+st.set_page_config(
+    page_title="JINSAFE AI",
+    layout="wide"
+)
 
 st.title("JINSAFE AI SAFETY OBSERVATION SYSTEM")
 
-captioner = pipeline(
-    "image-text-to-text",
-    model="Salesforce/blip-image-captioning-base"
+processor = BlipProcessor.from_pretrained(
+    "Salesforce/blip-image-captioning-base"
+)
+
+model = BlipForConditionalGeneration.from_pretrained(
+    "Salesforce/blip-image-captioning-base"
 )
 
 def analyze_caption(caption):
 
     text = caption.lower()
 
-    if "helmet" in text or "worker" in text:
+    if (
+        "helmet" in text
+        or "worker" in text
+        or "ppe" in text
+        or "gloves" in text
+    ):
 
         return {
-            "Observation": "Worker without proper PPE",
-            "Risk": "Moderate",
-            "Type": "Unsafe Act",
-            "Category": "PPE",
-            "Subcategory": "Helmet/PPE Violation",
-            "Location": "Work Area",
-            "Action": "Provide proper PPE immediately",
-            "Department": "Safety"
+            "Observation":
+            "Worker not wearing proper PPE",
+
+            "Risk":
+            "Moderate",
+
+            "Type":
+            "Unsafe Act",
+
+            "Category":
+            "PPE Safety",
+
+            "Subcategory":
+            "PPE Violation",
+
+            "Location":
+            "Work Area",
+
+            "Action":
+            "Provide proper PPE immediately",
+
+            "Department":
+            "Safety"
         }
 
-    elif "dust" in text or "floor" in text or "spill" in text:
+    elif (
+        "dust" in text
+        or "floor" in text
+        or "spill" in text
+        or "oil" in text
+    ):
 
         return {
-            "Observation": "Dust or spill accumulation detected",
-            "Risk": "High",
-            "Type": "Unsafe Condition",
-            "Category": "Housekeeping",
-            "Subcategory": "Dust/Spillage",
-            "Location": "Walkway",
-            "Action": "Clean area immediately",
-            "Department": "Mechanical"
+            "Observation":
+            "Dust or spill accumulation detected",
+
+            "Risk":
+            "High",
+
+            "Type":
+            "Unsafe Condition",
+
+            "Category":
+            "Housekeeping",
+
+            "Subcategory":
+            "Dust/Spillage",
+
+            "Location":
+            "Walkway Area",
+
+            "Action":
+            "Clean area immediately and place warning sign",
+
+            "Department":
+            "Mechanical"
         }
 
-    elif "machine" in text or "conveyor" in text:
+    elif (
+        "machine" in text
+        or "conveyor" in text
+        or "guard" in text
+    ):
 
         return {
-            "Observation": "Machine safety issue detected",
-            "Risk": "High",
-            "Type": "Unsafe Condition",
-            "Category": "Machine Safety",
-            "Subcategory": "Guard Removed",
-            "Location": "Conveyor Area",
-            "Action": "Install safety guard",
-            "Department": "Mechanical"
+            "Observation":
+            "Machine safety issue detected",
+
+            "Risk":
+            "High",
+
+            "Type":
+            "Unsafe Condition",
+
+            "Category":
+            "Machine Safety",
+
+            "Subcategory":
+            "Guard Removed",
+
+            "Location":
+            "Conveyor Area",
+
+            "Action":
+            "Install machine guard immediately",
+
+            "Department":
+            "Mechanical"
         }
 
     else:
 
         return {
-            "Observation": caption,
-            "Risk": "Low",
-            "Type": "Unsafe Condition",
-            "Category": "General Safety",
-            "Subcategory": "General Observation",
-            "Location": "Plant Area",
-            "Action": "Take corrective action",
-            "Department": "Operation"
+            "Observation":
+            caption,
+
+            "Risk":
+            "Low",
+
+            "Type":
+            "Unsafe Condition",
+
+            "Category":
+            "General Safety",
+
+            "Subcategory":
+            "General Observation",
+
+            "Location":
+            "Plant Area",
+
+            "Action":
+            "Take corrective action",
+
+            "Department":
+            "Operation"
         }
 
 uploaded_file = st.file_uploader(
@@ -72,20 +153,29 @@ uploaded_file = st.file_uploader(
     type=["jpg", "jpeg", "png"]
 )
 
-if uploaded_file:
+if uploaded_file is not None:
 
     image = Image.open(uploaded_file)
 
     st.image(
         image,
+        caption="Uploaded Workplace Image",
         use_container_width=True
     )
 
     with st.spinner("AI analyzing image..."):
 
-        result = captioner(image)
+        inputs = processor(
+            images=image,
+            return_tensors="pt"
+        )
 
-        caption = result[0]["generated_text"]
+        out = model.generate(**inputs)
+
+        caption = processor.decode(
+            out[0],
+            skip_special_tokens=True
+        )
 
         data = analyze_caption(caption)
 
