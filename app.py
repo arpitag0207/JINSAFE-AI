@@ -1,197 +1,203 @@
 import streamlit as st
 from PIL import Image
-from datetime import date
+from transformers import pipeline
 
-st.set_page_config(
-    page_title="JINSAFE AI",
-    layout="wide"
-)
+st.set_page_config(layout="wide")
 
 st.title("JINSAFE AI SAFETY OBSERVATION SYSTEM")
 
-def analyze_observation(text):
+captioner = pipeline(
+    "image-to-text",
+    model="Salesforce/blip-image-captioning-base"
+)
 
-    text = text.lower()
+def analyze_caption(caption):
 
-    if "dust" in text or "spill" in text or "walkway" in text:
+    text = caption.lower()
+
+    if "helmet" in text or "worker" in text:
 
         return {
-            "risk": "High",
-            "type": "Unsafe Condition",
-            "category": "Housekeeping",
-            "subcategory": "Dust Accumulation",
-            "location": "Walkway Area",
-            "action": "Clean area immediately and ensure safe access",
-            "target": "3 Days",
-            "department": "Mechanical"
+            "Observation":
+            "Worker without proper PPE",
+
+            "Risk":
+            "Moderate",
+
+            "Type":
+            "Unsafe Act",
+
+            "Category":
+            "PPE",
+
+            "Subcategory":
+            "Helmet/PPE Violation",
+
+            "Location":
+            "Work Area",
+
+            "Action":
+            "Provide proper PPE immediately",
+
+            "Department":
+            "Safety"
         }
 
-    elif "helmet" in text or "ppe" in text or "gloves" in text:
+    elif "dust" in text or "floor" in text:
 
         return {
-            "risk": "Moderate",
-            "type": "Unsafe Act",
-            "category": "PPE",
-            "subcategory": "PPE Violation",
-            "location": "Work Area",
-            "action": "Provide PPE and safety briefing",
-            "target": "1 Day",
-            "department": "Safety"
+            "Observation":
+            "Dust accumulation on floor",
+
+            "Risk":
+            "High",
+
+            "Type":
+            "Unsafe Condition",
+
+            "Category":
+            "Housekeeping",
+
+            "Subcategory":
+            "Dust Accumulation",
+
+            "Location":
+            "Walkway",
+
+            "Action":
+            "Clean area immediately",
+
+            "Department":
+            "Mechanical"
         }
 
-    elif "guard" in text or "pulley" in text:
+    elif "machine" in text or "conveyor" in text:
 
         return {
-            "risk": "High",
-            "type": "Unsafe Condition",
-            "category": "Machine Safety",
-            "subcategory": "Guard Removed",
-            "location": "Conveyor Area",
-            "action": "Reinstall guard immediately",
-            "target": "2 Days",
-            "department": "Mechanical"
+            "Observation":
+            "Machine safety issue detected",
+
+            "Risk":
+            "High",
+
+            "Type":
+            "Unsafe Condition",
+
+            "Category":
+            "Machine Safety",
+
+            "Subcategory":
+            "Guard Removed",
+
+            "Location":
+            "Conveyor Area",
+
+            "Action":
+            "Install safety guard",
+
+            "Department":
+            "Mechanical"
         }
 
     else:
 
         return {
-            "risk": "Low",
-            "type": "Unsafe Condition",
-            "category": "General Safety",
-            "subcategory": "Observation",
-            "location": "Plant Area",
-            "action": "Take corrective action",
-            "target": "5 Days",
-            "department": "Operation"
+            "Observation":
+            caption,
+
+            "Risk":
+            "Low",
+
+            "Type":
+            "Unsafe Condition",
+
+            "Category":
+            "General Safety",
+
+            "Subcategory":
+            "General Observation",
+
+            "Location":
+            "Plant",
+
+            "Action":
+            "Take corrective action",
+
+            "Department":
+            "Operation"
         }
-
-st.header("Unit and SO Details")
-
-col1, col2, col3 = st.columns(3)
-
-with col1:
-    st.selectbox(
-        "Unit",
-        ["Angul", "Raigarh"]
-    )
-
-with col2:
-    st.selectbox(
-        "Department",
-        [
-            "Mechanical",
-            "Operation",
-            "Electrical",
-            "E & I"
-        ]
-    )
-
-with col3:
-    st.selectbox(
-        "Section",
-        [
-            "Mechanical",
-            "Operation",
-            "Electrical"
-        ]
-    )
-
-col4, col5, col6 = st.columns(3)
-
-with col4:
-    st.text_input(
-        "Observer Name",
-        "Sushil Pandey"
-    )
-
-with col5:
-    st.date_input(
-        "SO Date",
-        date.today()
-    )
-
-with col6:
-    st.text_input(
-        "Duration",
-        "60 mins"
-    )
-
-st.markdown("---")
 
 uploaded_file = st.file_uploader(
     "Upload Workplace Image",
     type=["jpg", "jpeg", "png"]
 )
 
-observation_text = st.text_area(
-    "Observation Detail",
-    placeholder="Example: Walkway blocked due to dust accumulation"
-)
-
-if uploaded_file and observation_text:
+if uploaded_file:
 
     image = Image.open(uploaded_file)
 
     st.image(
         image,
-        caption="Uploaded Workplace Image",
         use_container_width=True
     )
 
-    result = analyze_observation(observation_text)
+    with st.spinner("AI analyzing image..."):
 
-    st.markdown("---")
+        result = captioner(image)
 
-    st.header("AI Generated Observation")
+        caption = result[0]["generated_text"]
 
-    col7, col8, col9 = st.columns(3)
+        data = analyze_caption(caption)
 
-    with col7:
+    st.success("AI Analysis Complete")
+
+    st.subheader("AI Generated Safety Observation")
+
+    st.text_input(
+        "Observation Detail",
+        data["Observation"]
+    )
+
+    col1, col2, col3 = st.columns(3)
+
+    with col1:
         st.text_input(
             "Risk Potential",
-            result["risk"]
+            data["Risk"]
         )
 
-    with col8:
+    with col2:
         st.text_input(
             "Observation Type",
-            result["type"]
+            data["Type"]
         )
 
-    with col9:
+    with col3:
         st.text_input(
             "Category",
-            result["category"]
+            data["Category"]
         )
 
-    col10, col11, col12 = st.columns(3)
+    col4, col5 = st.columns(2)
 
-    with col10:
+    with col4:
         st.text_input(
             "Subcategory",
-            result["subcategory"]
+            data["Subcategory"]
         )
 
-    with col11:
+    with col5:
         st.text_input(
             "Exact Location",
-            result["location"]
-        )
-
-    with col12:
-        st.text_input(
-            "Assigned Department",
-            result["department"]
+            data["Location"]
         )
 
     st.text_area(
         "Corrective Action",
-        result["action"]
+        data["Action"]
     )
 
     st.text_input(
-        "Target Days",
-        result["target"]
+        "Assigned Department",
+        data["Department"]
     )
-
-    st.success("AI Safety Observation Generated Successfully")
