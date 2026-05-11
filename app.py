@@ -7,7 +7,7 @@ st.set_page_config(layout="wide")
 st.title("JINSAFE AI SAFETY OBSERVATION SYSTEM")
 
 captioner = pipeline(
-    "image-to-text",
+    "image-text-to-text",
     model="Salesforce/blip-image-captioning-base"
 )
 
